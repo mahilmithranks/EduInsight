@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="EDU.Insight — Comprehensive ASER Education Analytics for India 2016–2022 across Reading and Arithmetic proficiency." />
+  <title>EDU.Insight — India Education Analytics 2016–2022</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ═══════ NAV ═══════ -->
+<nav>
+  <div class="brand">EDU<span>.</span>Insight</div>
+  <div class="tabs">
+    <button id="btn-overview"  class="active" onclick="showTab('overview')">Overview</button>
+    <button id="btn-states"             onclick="showTab('states')">State Analysis</button>
+    <button id="btn-trends"             onclick="showTab('trends')">Trends</button>
+    <button id="btn-insights"           onclick="showTab('insights')">Insights</button>
+    <button id="btn-state-insights"     onclick="showTab('state-insights')">State Insights</button>
+    <button id="btn-feedback"           onclick="showTab('feedback')">Feedback</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════════
+     OVERVIEW
+════════════════════════════════════════════════════ -->
+<section id="overview" class="section active">
+
+  <!-- Hero — shown only on this tab -->
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="hero-eyebrow">ASER Data Analysis · 2016 – 2022</span>
+      <h1>India's Learning<br/>Outcomes <em>Decoded</em></h1>
+      <p>Tracking Reading and Arithmetic proficiency across <strong>7 states</strong> and <strong>3 survey cycles</strong> for Grade VII &amp; VIII students.</p>
+      <div class="hero-meta">
+        <div class="tag"><strong>7</strong> States</div>
+        <div class="tag"><strong>3</strong> Survey Years</div>
+        <div class="tag"><strong>252</strong> Data Points</div>
+        <div class="tag"><strong>2</strong> Skill Domains</div>
+        <div class="tag"><strong>6</strong> Proficiency Levels</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="section-label" style="margin-top:2.5rem">Executive Dashboard</div>
+  <h2 class="section-title">Overview of Outcomes</h2>
+
+  <!-- Overview Filters -->
+  <div class="filter-bar" id="ov-filters">
+    <div class="filter-group">
+      <label class="filter-label" for="ov-year">Survey Year</label>
+      <select id="ov-year" class="filter-select" onchange="updateOverview()">
+        <option value="all">All Years</option>
+        <option value="2016">2016</option>
+        <option value="2018">2018</option>
+        <option value="2022">2022</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label" for="ov-grade">Grade</label>
+      <select id="ov-grade" class="filter-select" onchange="updateOverview()">
+        <option value="all">Both Grades</option>
+        <option value="VII">Grade VII</option>
+        <option value="VIII">Grade VIII</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label" for="ov-state">State</label>
+      <select id="ov-state" class="filter-select" onchange="updateOverview()">
+        <option value="all">All States</option>
+        <option>Andhra Pradesh</option>
+        <option>Karnataka</option>
+        <option>Kerala</option>
+        <option>Madhya Pradesh</option>
+        <option>Maharashtra</option>
+        <option>Tamil Nadu</option>
+        <option>Telangana</option>
+      </select>
+    </div>
+    <button class="filter-reset" onclick="resetOverviewFilters()">↺ Reset</button>
+  </div>
+
+  <!-- KPI Strip -->
+  <div class="kpi-strip">
+    <div class="kpi red">
+      <div class="kpi-label">Overall Average</div>
+      <div class="kpi-value" id="kpi-overall">—</div>
+      <div class="kpi-sub">Across filtered records</div>
+    </div>
+    <div class="kpi blue">
+      <div class="kpi-label">Top Performer</div>
+      <div class="kpi-value sm" id="kpi-top-state">—</div>
+      <div class="kpi-sub" id="kpi-top-avg">Highest state average</div>
+    </div>
+    <div class="kpi yellow">
+      <div class="kpi-label">Needs Focus</div>
+      <div class="kpi-value sm" id="kpi-low-state">—</div>
+      <div class="kpi-sub" id="kpi-low-avg">Lowest state average</div>
+    </div>
+    <div class="kpi green">
+      <div class="kpi-label">Strongest Skill</div>
+      <div class="kpi-value sm" id="kpi-best-level">—</div>
+      <div class="kpi-sub" id="kpi-best-level-avg">Best performing level</div>
+    </div>
+    <div class="kpi purple">
+      <div class="kpi-label">Weakest Skill</div>
+      <div class="kpi-value sm" id="kpi-weak-level">—</div>
+      <div class="kpi-sub" id="kpi-weak-level-avg">Most critical gap</div>
+    </div>
+  </div>
+
+  <!-- Charts Row 1 -->
+  <div class="grid-2">
+    <div class="card">
+      <h3>Reading Proficiency by Level</h3>
+      <p class="card-sub">Mean % of students reaching each reading stage</p>
+      <canvas id="readingBar"></canvas>
+    </div>
+    <div class="card">
+      <h3>Arithmetic Proficiency by Level</h3>
+      <p class="card-sub">Mean % of students reaching each arithmetic stage</p>
+      <canvas id="arithBar"></canvas>
+    </div>
+  </div>
+
+  <!-- Charts Row 2 -->
+  <div class="grid-2">
+    <div class="card">
+      <h3>State Performance Ranking</h3>
+      <p class="card-sub">Average % sorted by score — filtered view</p>
+      <canvas id="stateRankBar"></canvas>
+    </div>
+    <div class="card">
+      <h3>Grade VII vs Grade VIII</h3>
+      <p class="card-sub">Comparative performance across both skill domains</p>
+      <canvas id="gradeCompBar"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart Row 3 — full width -->
+  <div class="card card-full">
+    <h3>Category Learning Trajectories (2016 → 2022)</h3>
+    <p class="card-sub">National average for Reading and Arithmetic across all survey cycles · Grade filter applies</p>
+    <div class="chart-tall">
+      <canvas id="catYearLine"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     STATE ANALYSIS
+════════════════════════════════════════════════════ -->
+<section id="states" class="section">
+  <div class="section-label">Regional Deep Dive</div>
+  <h2 class="section-title">State Performance Profile</h2>
+
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label class="filter-label" for="st-year">Survey Year</label>
+      <select id="st-year" class="filter-select" onchange="renderStateView()">
+        <option value="all">All Years</option>
+        <option value="2016">2016</option>
+        <option value="2018">2018</option>
+        <option value="2022">2022</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label" for="st-cat">Skill Domain</label>
+      <select id="st-cat" class="filter-select" onchange="renderStateView()">
+        <option value="all">Both Domains</option>
+        <option value="Reading">Reading Only</option>
+        <option value="Arithmetic">Arithmetic Only</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label" for="st-grade">Grade</label>
+      <select id="st-grade" class="filter-select" onchange="renderStateView()">
+        <option value="all">Both Grades</option>
+        <option value="VII">Grade VII</option>
+        <option value="VIII">Grade VIII</option>
+      </select>
+    </div>
+    <button class="filter-reset" onclick="resetStateFilters()">↺ Reset</button>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <div class="card">
+      <h3>State Proficiency Radar</h3>
+      <p class="card-sub">Multi-dimensional performance shape — filtered</p>
+      <div class="chart-radar">
+        <canvas id="stateRadar"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h3>State Ranking — Sorted</h3>
+      <p class="card-sub">Average % (highest → lowest) with color identity</p>
+      <canvas id="stateSortedBar"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Cross-Year Performance Heatmap</h3>
+    <p class="card-sub">Average % per state per survey year · Green ≥43% · Yellow 36–43% · Red &lt;36%</p>
+    <div class="table-wrap" id="heatmapTable"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     TRENDS
+════════════════════════════════════════════════════ -->
+<section id="trends" class="section">
+  <div class="section-label">Temporal Analysis</div>
+  <h2 class="section-title">Trends Over Time (2016 → 2022)</h2>
+
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label class="filter-label" for="tr-state">Focus State</label>
+      <select id="tr-state" class="filter-select" onchange="renderTrends()">
+        <option value="all">National Average</option>
+        <option>Andhra Pradesh</option>
+        <option>Karnataka</option>
+        <option>Kerala</option>
+        <option>Madhya Pradesh</option>
+        <option>Maharashtra</option>
+        <option>Tamil Nadu</option>
+        <option>Telangana</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label" for="tr-cat">Skill Domain</label>
+      <select id="tr-cat" class="filter-select" onchange="renderTrends()">
+        <option value="Reading">Reading</option>
+        <option value="Arithmetic">Arithmetic</option>
+      </select>
+    </div>
+    <button class="filter-reset" onclick="resetTrendFilters()">↺ Reset</button>
+  </div>
+
+  <!-- Level Trend Lines — full width -->
+  <div class="card card-full" style="margin-bottom:1.5rem">
+    <h3>Skill Level Progression (2016 → 2022)</h3>
+    <p class="card-sub">Each line tracks one proficiency level over the three survey cycles for the selected state and domain</p>
+    <div class="chart-tall">
+      <canvas id="levelTrend"></canvas>
+    </div>
+  </div>
+
+  <!-- State comparison + COVID impact -->
+  <div class="grid-2">
+    <div class="card">
+      <h3>All-State Comparison Over Time</h3>
+      <p class="card-sub">Selected domain average per state across survey years</p>
+      <div class="chart-medium">
+        <canvas id="stateCompLine"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Pandemic Impact Index (2018 → 2022)</h3>
+      <p class="card-sub">Net change in average % per state after school closures</p>
+      <canvas id="covidBar"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     INSIGHTS
+════════════════════════════════════════════════════ -->
+<section id="insights" class="section">
+  <div class="section-label">Expert Analysis</div>
+  <h2 class="section-title">Key Findings & Recommendations</h2>
+
+  <!-- Stats Strip -->
+  <!-- ppts = Percentage Points: a measure of the absolute difference between two percentages -->
+  <div class="stats-strip">
+    <div class="stat-card">
+      <div class="stat-num" id="is-overall">—</div>
+      <div class="stat-lbl">Overall Average</div>
+      <div class="stat-ctx">Across all states, grades &amp; levels</div>
+    </div>
+    <div class="stat-card neg">
+      <div class="stat-num" id="is-covid">—</div>
+      <div class="stat-lbl">COVID-19 Change</div>
+      <div class="stat-ctx">Percentage Points · 2018 → 2022</div>
+    </div>
+    <div class="stat-card warn">
+      <div class="stat-num" id="is-gap">—</div>
+      <div class="stat-lbl">Kerala vs MP Gap</div>
+      <div class="stat-ctx">Percentage Points difference</div>
+    </div>
+    <div class="stat-card pos">
+      <div class="stat-num" id="is-story">—</div>
+      <div class="stat-lbl">Story Reading Avg</div>
+      <div class="stat-ctx">Strongest skill nationally</div>
+    </div>
+    <div class="stat-card neg">
+      <div class="stat-num" id="is-sub">—</div>
+      <div class="stat-lbl">Subtraction Avg</div>
+      <div class="stat-ctx">Weakest arithmetic skill</div>
+    </div>
+  </div>
+
+  <!-- ppts definition note -->
+  <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:2rem;margin-top:-1rem;padding:0.65rem 1.1rem;background:var(--neutral);border:1px solid #e9d87a;border-radius:var(--radius-sm);font-size:0.8rem;color:var(--neutral-txt);font-family:'DM Mono',monospace;letter-spacing:0.02em">
+    <span style="font-size:1rem">ℹ️</span>
+    <span><strong>ppts</strong> = <strong>Percentage Points</strong> — the absolute difference between two percentages. Example: if 2018 avg was 39.1% and 2022 avg is 37.9%, the change is &minus;1.2 ppts (not &minus;1.2%).</span>
+  </div>
+
+  <!-- Insight Panels -->
+  <div class="insight-panel">
+    <div class="ip-header green-hdr">✦ Positive Learning Signals</div>
+    <div class="ip-body">
+      <div class="insight-item">
+        <div class="insight-icon">📈</div>
+        <div class="insight-text">
+          <strong>High story-level comprehension</strong> — An average of <span class="data-pill green-pill" id="ip-story-val">—</span> of students in Grades VII & VIII reach story-level reading, indicating that upper-level literacy goals are largely met even where foundational decoding lags.
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon">🏆</div>
+        <div class="insight-text">
+          <strong>Kerala's consistent leadership</strong> — Kerala maintains the highest state average across all three survey years and both skill domains. Its performance reflects structural advantages: better teacher-pupil ratios, higher infrastructure investment, and sustained policy continuity over two decades.
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon">🎓</div>
+        <div class="insight-text">
+          <strong>Grade VIII consistently outperforms Grade VII</strong> — Across all states and domains, Grade VIII students show measurably higher proficiency, confirming that an additional year of schooling yields real, quantifiable learning gains — not just credential advancement.
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon">➗</div>
+        <div class="insight-text">
+          <strong>Division scores surpass subtraction</strong> — Division proficiency (<span class="data-pill green-pill" id="ip-div-val">—</span>) exceeds subtraction (<span class="data-pill red-pill" id="ip-sub-val">—</span>) nationally. This points to rote memorisation of multiplication tables enabling division, while multi-step subtraction (requiring conceptual "borrowing") is inadequately taught.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight-panel">
+    <div class="ip-header red-hdr">⚠ Critical Concerns</div>
+    <div class="ip-body">
+      <div class="insight-item">
+        <div class="insight-icon">🛑</div>
+        <div class="insight-text">
+          <strong>Word-level reading crisis</strong> — Only <span class="data-pill red-pill" id="ip-word-val">—</span> of students across these grades can decode individual words. For secondary school learners, this represents a severe foundational failure — one that compounds into comprehension deficits at higher grades.
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon">📉</div>
+        <div class="insight-text">
+          <strong>Post-pandemic learning loss</strong> — The 2022 survey recorded a measurable decline from 2018 levels (<span class="data-pill red-pill" id="ip-covid-val">—</span> percentage points change), reversing years of incremental gains. Extended school closures in 2020–21 disrupted both instruction and assessment readiness, with Grade VII students bearing the highest cumulative impact.
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon">🗺️</div>
+        <div class="insight-text">
+          <strong>Madhya Pradesh's persistent underperformance</strong> — MP's average lags Kerala by <span class="data-pill red-pill" id="ip-gap-val">—</span> percentage points, a gap that has remained stable across all three surveys. This signals a systemic — not situational — failure requiring structural reform, not incremental programme adjustments.
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon">📊</div>
+        <div class="insight-text">
+          <strong>Bimodal reading distribution anomaly</strong> — The data reveals a stark split: very low word/line reading scores (≈9–17%) coexist with high paragraph/story scores (≈65–80%). This bimodal pattern may reflect assessment methodology issues in ASER's evaluation framework or a disconnect between recitation-based comprehension and true decoding ability.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight-panel">
+    <div class="ip-header blue-hdr">💡 Strategic Recommendations</div>
+    <div class="ip-body">
+      <div class="insight-item">
+        <div class="insight-icon insight-num">01</div>
+        <div class="insight-text">
+          <strong>Deploy TaRL in high-deficit states</strong> — Madhya Pradesh, Karnataka, and Maharashtra should implement "Teaching at the Right Level" (TaRL) modules adapted from Kerala's pedagogical framework. Focus on Grade VI remediation before entry into Grade VII to prevent compounding deficits.
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon insight-num">02</div>
+        <div class="insight-text">
+          <strong>Redesign arithmetic pedagogy around subtraction</strong> — The sub-30% national subtraction proficiency points to a curriculum gap in multi-digit operations with regrouping. Dedicated teacher training on constructivist numeracy methods, paired with structured practice materials, should be prioritised in central government teacher training colleges.
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon insight-num">03</div>
+        <div class="insight-text">
+          <strong>Launch targeted COVID recovery programmes</strong> — All states need a 2023–2026 catch-up curriculum track for cohorts who were in Grades IV–VI during school closures. Peer tutoring models, weekend bridge camps, and diagnostic assessments should be mandated in states showing &gt;2 percentage points post-COVID decline.
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon insight-num">04</div>
+        <div class="insight-text">
+          <strong>Validate ASER's reading assessment design</strong> — The paradox of high story comprehension versus near-zero word recognition requires a methodological review. ASER should consider pairing its oral reading assessments with a phonemic awareness screening tool to distinguish decoding ability from contextual inference.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     STATE INSIGHTS
+════════════════════════════════════════════════════ -->
+<section id="state-insights" class="section">
+  <div class="section-label">State-by-State Analysis</div>
+  <h2 class="section-title">State Insights &amp; Highlights</h2>
+  <p style="color:var(--muted);font-size:0.92rem;margin-top:-1.5rem;margin-bottom:2rem;font-family:'DM Mono',monospace;letter-spacing:0.02em;">
+    Comprehensive performance breakdown, strengths, and critical gaps for each state across all survey years (2016 · 2018 · 2022).
+  </p>
+  <div class="si-chips" id="si-chips" role="group" aria-label="Filter by state"></div>
+  <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1.5rem;padding:0.65rem 1.1rem;background:var(--neutral);border:1px solid #e9d87a;border-radius:var(--radius-sm);font-size:0.8rem;color:var(--neutral-txt);font-family:'DM Mono',monospace;letter-spacing:0.02em">
+    <span style="font-size:1rem">ℹ️</span>
+    <span><strong>ppts</strong> = <strong>Percentage Points</strong> — the absolute difference between two percentages, e.g. Kerala at 44.9% vs MP at 34.2% = a gap of +10.7 ppts.</span>
+  </div>
+  <div id="si-grid" class="si-grid"></div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     FEEDBACK
+════════════════════════════════════════════════════ -->
+<section id="feedback" class="section">
+  <div class="section-label">Community Review</div>
+  <h2 class="section-title">Share Your Feedback</h2>
+
+  <div class="feedback-layout">
+
+    <!-- Form -->
+    <div class="card feedback-card">
+      <h3 style="margin-bottom:0.35rem">Submit a Review</h3>
+      <p class="card-sub">Your insights help improve this dashboard. No email required.</p>
+
+      <form id="feedbackForm" onsubmit="submitFeedback(event)">
+
+        <div class="form-group">
+          <label class="form-label" for="fb-name">Your Name <span class="opt">(optional)</span></label>
+          <input type="text" id="fb-name" class="form-input" placeholder="Leave blank to submit anonymously" autocomplete="off" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Overall Rating</label>
+          <div class="star-rating" role="radiogroup" aria-label="Rating">
+            <input type="radio" id="s5" name="rating" value="5" /><label for="s5" title="5 — Excellent">★</label>
+            <input type="radio" id="s4" name="rating" value="4" /><label for="s4" title="4 — Good">★</label>
+            <input type="radio" id="s3" name="rating" value="3" checked /><label for="s3" title="3 — Average">★</label>
+            <input type="radio" id="s2" name="rating" value="2" /><label for="s2" title="2 — Below average">★</label>
+            <input type="radio" id="s1" name="rating" value="1" /><label for="s1" title="1 — Poor">★</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fb-category">Focus Area</label>
+          <select id="fb-category" class="form-input">
+            <option>General Overview</option>
+            <option>Data Visualizations</option>
+            <option>Data Accuracy</option>
+            <option>Analytical Insights</option>
+            <option>UI &amp; Design</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fb-message">Feedback <span class="req">*</span></label>
+          <textarea id="fb-message" class="form-input form-textarea" rows="6" placeholder="Share your thoughts, suggestions, or observations..."></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <span id="btn-text">Send Feedback</span>
+        </button>
+
+        <div id="fb-status" class="fb-status" role="alert"></div>
+      </form>
+    </div>
+
+    <!-- Info Panel -->
+    <div class="feedback-info">
+      <div class="fi-card">
+        <div class="fi-icon">🔒</div>
+        <h4>Privacy First</h4>
+        <p>We never collect your email address. Feedback is submitted completely anonymously unless you choose to share your name.</p>
+      </div>
+      <div class="fi-card">
+        <div class="fi-icon">📬</div>
+        <h4>Direct Delivery</h4>
+        <p>Your message is securely delivered to the dashboard maintainer via encrypted email servers. No third-party tracking.</p>
+      </div>
+      <div class="fi-card">
+        <div class="fi-icon">📐</div>
+        <h4>What to Review?</h4>
+        <p>Consider commenting on data accuracy, chart clarity, analytical depth, visual design, or any state-specific observations you have.</p>
+      </div>
+      <div class="fi-card" style="background:var(--ink); color:#fff; border-color: var(--ink)">
+        <div class="fi-icon">🗂️</div>
+        <h4 style="color:#fff">Data Source</h4>
+        <p style="color:#aaa">Annual Status of Education Report (ASER) — longitudinal survey data covering Grades VII & VIII across 7 Indian states from 2016, 2018, and 2022.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">EDU<span>.</span>Insight</div>
+    <div class="footer-meta">
+      ASER Data · India · 2016–2022 · Grades VII & VIII · &copy; 2026
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
